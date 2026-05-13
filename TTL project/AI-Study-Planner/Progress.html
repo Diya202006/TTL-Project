@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Progress Tracking</title>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #ffffff);
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            padding: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #5f6cff;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .container {
+            width: 85%;
+            margin: auto;
+            padding-bottom: 30px;
+        }
+
+        /* Overall Card */
+        .overall {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border-left: 5px solid #5f6cff;
+            transition: all 0.3s ease;
+        }
+
+        .overall:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .percent {
+            font-size: 48px;
+            font-weight: bold;
+            color: #5f6cff;
+            margin-top: 10px;
+        }
+
+        /* Subject Progress */
+        .subject {
+            margin-bottom: 20px;
+        }
+
+        .bar {
+            height: 12px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .fill {
+            height: 100%;
+            background: linear-gradient(135deg, #5f6cff, #7b4dff);
+            transition: width 0.6s ease-out;
+        }
+
+        /* Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .card h3 {
+            color: #5f6cff;
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        button {
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    📊 Study Progress Tracking
+</div>
+
+<div class="container">
+
+    <!-- Overall Progress -->
+    <div class="overall">
+        <div>Overall Completion</div>
+        <div class="percent" id="overallPercent">0%</div>
+    </div>
+
+    <div class="grid">
+
+        <!-- Subject Progress -->
+        <div class="card">
+            <h3>📚 Subject Progress</h3>
+            <div id="subjectProgress"></div>
+        </div>
+
+        <!-- Chart -->
+        <div class="card">
+            <h3>📈 Progress Chart</h3>
+            <canvas id="chart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- Remaining Topics -->
+    <div class="card" style="margin-top:20px;">
+        <h3>⏳ Remaining & Completed Topics</h3>
+        <div id="remaining"></div>
+    </div>
+
+</div>
+
+<style>
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes progressFill {
+        from {
+            width: 0;
+        }
+        to {
+            width: 100%;
+        }
+    }
+
+    .task-item {
+        animation: slideIn 0.3s ease-out;
+    }
+
+    .percent-animation {
+        animation: progressFill 0.6s ease-out;
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+
+    .loading {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+</style>
+
+<script>
+
+// FETCH TOPICS FROM BACKEND
+let tasks = [];
+let chartInstance = null;
+
+function loadProgress() {
+    fetch("/topics")
+    .then(res => res.json())
+    .then(data => {
+        // Ensure each task has a completed property
+        tasks = data.map(t => ({
+            ...t, 
+            completed: t.done || false
+        }));
+        calculateProgress();
+    })
+    .catch(err => {
+        console.error("Error loading topics:", err);
+        // If fetch fails, use sample data
+        tasks = [
+            {subject:"Math", name:"Integration", completed:true},
+            {subject:"Math", name:"Differentiation", completed:false},
+            {subject:"Physics", name:"Thermodynamics", completed:true},
+            {subject:"Physics", name:"Optics", completed:false},
+            {subject:"CS", name:"Linked List", completed:true},
+            {subject:"CS", name:"Stack", completed:false}
+        ];
+        calculateProgress();
+    });
+}
+
+// Load progress on page load
+loadProgress();
+
+// Auto-refresh progress every 3 seconds for real-time updates
+setInterval(loadProgress, 3000);
+
+// Calculate Progress
+function calculateProgress() {
+
+    let total = tasks.length;
+    const completedTasks = tasks.filter(t => t.completed);
+    let completedCount = completedTasks.length;
+
+    // Overall % with smooth animation
+    let percent = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+    const percentElement = document.getElementById("overallPercent");
+    percentElement.classList.add('percent-animation');
+    percentElement.innerText = percent + "%";
+
+    // Subject-wise
+    let subjects = {};
+
+    tasks.forEach(t => {
+        if (!subjects[t.subject]) {
+            subjects[t.subject] = {total:0, done:0};
+        }
+        subjects[t.subject].total++;
+        if (t.completed) subjects[t.subject].done++;
+    });
+
+    let progressDiv = document.getElementById("subjectProgress");
+    progressDiv.innerHTML = "";
+
+    let labels = [];
+    let data = [];
+
+    for (let sub in subjects) {
+        let obj = subjects[sub];
+        let p = Math.round((obj.done / obj.total) * 100);
+
+        labels.push(sub);
+        data.push(p);
+
+        progressDiv.innerHTML += `
+            <div class="subject task-item">
+                <strong>${sub}</strong> - <span style="color: #5f6cff; font-weight: bold;">${p}%</span> (${obj.done}/${obj.total})
+                <div class="bar">
+                    <div class="fill" style="width:${p}%; transition: width 0.6s ease-out;"></div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Remaining Topics
+    let remaining = tasks.filter(t => !t.completed);
+    let remDiv = document.getElementById("remaining");
+    remDiv.innerHTML = "";
+    let completed = completedTasks;
+
+    // Display completed tasks
+    if (completed.length > 0) {
+        remDiv.innerHTML += "<strong style='font-size: 16px; color: #4caf50;'>✅ Completed (" + completed.length + ")</strong>";
+        completed.forEach(t => {
+            remDiv.innerHTML += `
+                <div class="task-item" style="padding: 12px; margin: 8px 0; background: #c8e6c9; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <span style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 18px;">✔</span>
+                        <strong>${t.subject}</strong> - ${t.name}
+                    </span>
+                    <button onclick="toggleTaskStatus(event, '${t.subject}', '${t.name}', false)" style="padding: 6px 12px; background: #ff9800; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.3s;">Undo</button>
+                </div>
+            `;
+        });
+    }
+
+    // Display remaining tasks
+    if (remaining.length > 0) {
+        remDiv.innerHTML += "<br><strong style='font-size: 16px; color: #ff6b6b;'>⏳ Remaining (" + remaining.length + ")</strong>";
+        remaining.forEach(t => {
+            remDiv.innerHTML += `
+                <div class="task-item" style="padding: 12px; margin: 8px 0; background: #ffebee; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <span style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 18px;">○</span>
+                        <strong>${t.subject}</strong> - ${t.name}
+                    </span>
+                    <button onclick="toggleTaskStatus(event, '${t.subject}', '${t.name}', true)" style="padding: 6px 12px; background: #4caf50; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.3s;">Mark Complete</button>
+                </div>
+            `;
+        });
+    } else if (completed.length > 0) {
+        remDiv.innerHTML += "<br><div style='padding: 20px; text-align: center; background: #e8f5e9; border-radius: 8px;'><h3 style='color: #4caf50; margin: 0;'>🎉 All Tasks Completed!</h3><p style='margin: 5px 0; color: #666;'>Great job on completing all your study tasks!</p></div>";
+    }
+
+    // Chart
+    updateChart(labels, data);
+}
+
+function updateChart(labels, data) {
+    const ctx = document.getElementById("chart");
+    
+    // Destroy existing chart if it exists
+    if (chartInstance) {
+        chartInstance.destroy();
+    }
+    
+    // Create new chart
+    chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Completion %",
+                data: data,
+                backgroundColor: [
+                    '#5f6cff',
+                    '#7b4dff',
+                    '#ff6b6b',
+                    '#4caf50',
+                    '#ff9800',
+                    '#2196F3'
+                ],
+                borderRadius: 6,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            }
+        }
+    });
+}
+
+function toggleTaskStatus(event, subject, name, completed) {
+    // Add loading state to button
+    const button = event.target;
+    button.disabled = true;
+    button.classList.add('loading');
+    const originalText = button.innerText;
+    button.innerText = 'Updating...';
+    
+    // Send to backend
+    fetch('/mark_task_complete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({subject: subject, name: name, completed: completed})
+    })
+    .then(res => res.json())
+    .then(data => {
+        // Reload progress after update with slight delay for visual feedback
+        setTimeout(() => {
+            loadProgress();
+            button.disabled = false;
+            button.classList.remove('loading');
+            button.innerText = originalText;
+        }, 300);
+    })
+    .catch(err => {
+        console.error("Error updating task:", err);
+        button.disabled = false;
+        button.classList.remove('loading');
+        button.innerText = originalText;
+        alert("Failed to update task status. Please try again.");
+    });
+}
+
+</script>
+
+</body>
+</html>

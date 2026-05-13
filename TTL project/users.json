@@ -1,0 +1,44 @@
+[
+    {
+        "name": "Diya Sanjay Khamkar ",
+        "email": "diyakhamkar20@gmail.com",
+        "password": "scrypt:32768:8:1$oPWK7mrbr0YWe0xw$f0103811451ec6c2baea18d590a9062ed6176bb586c3bd22b398b70941bff5ebbfbcc1cc5f1687586df54b28a2f32ae87d29ba881b113a7fa5746f8bc7b056b6",
+        "hours": "6"
+    },
+    {
+        "name": "Priya Avate",
+        "email": "priyasavate9@gmail.com",
+        "password": "scrypt:32768:8:1$pYsqTxVONiSPzYFH$f4919d15e09c8802c399f7a4535178721fabd4e7767c51320f59e913bb596452c3c5b353d986149e86d6ad959f48bd864cbaa1271ab6f0fe4de9f56533a590f4",
+        "hours": "6"
+    },
+    {
+        "name": "Priya Shivprasad Avate",
+        "email": "priyasavate90@gmail.com",
+        "password": "scrypt:32768:8:1$RibrpZBjognBH1ox$7288382f5f3be24855287480308f8e4b311f638ac176355b94e63cb9680d1d964eee287e355bc50e7deab983b76759806cf2438bfde7c00f0288228d527f2d41",
+        "hours": "6"
+    },
+    {
+        "name": "Snehal Khot",
+        "email": "khot6834@gmail.com",
+        "password": "scrypt:32768:8:1$qIdqXcaMSWK8pIbk$ac00dbaeded46d205beb4323eb936138cbfb7cdc3f58e9dc21db414a04bcc4d57ca383310674295823f7db674278346c5032a4c3deaa8062e8aab54457de6f81",
+        "hours": "6"
+    },
+    {
+        "name": "Test User",
+        "email": "test2@example.com",
+        "password": "scrypt:32768:8:1$xf6soSXea8mM2agi$46e09b58440cc680d874b9aa41d7ecd229e716cdbbbf05745a84051d4aadacdf95e204c2e38560890ccce5184c17b6f682d26ccd332c4e7a3d19eae97e52b5a2",
+        "hours": "4"
+    },
+    {
+        "name": "Seema Khamkar",
+        "email": "seemakhamkar@gmail.com",
+        "password": "scrypt:32768:8:1$6wsnwBDar9RPnNeX$4ae099ae5a800bfdba47ca58686f745039d6537c864b56094fad3189a676d5e7b1e919be87304a36771c621094d443eedec509f3b101ac43e609221fbcde980c",
+        "hours": "6"
+    },
+    {
+        "name": "Sanjay Khamkar",
+        "email": "sanjaykhamkar@gmail.com",
+        "password": "scrypt:32768:8:1$GrWCxOMobfRB2pOb$ac4c2035ac5a0ed655aee04c90cbd0655e3a666848e5ec5533f2efb496e82743dea07a5c640396a11623966d173e1bc52c71adc3cedafe66763487c6b9e9d6ed",
+        "hours": "6"
+    }
+]

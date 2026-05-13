@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dynamic Rescheduling</title>
+    <style>
+        body {
+            font-family: 'Segoe UI';
+            background: linear-gradient(135deg, #e3f2fd, #ffffff);
+            text-align: center;
+        }
+
+        h2 {
+            padding: 20px;
+            color: #5f6cff;
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+
+        .task {
+            background: white;
+            padding: 12px;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #5f6cff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h2>🔄 Dynamic Rescheduling</h2>
+
+<button onclick="reschedule()">Reschedule Missed Tasks</button>
+
+<div class="container" id="list"></div>
+
+<script>
+
+// Example tasks
+let tasks = [];
+
+function loadTasks() {
+    fetch("/topics")
+    .then(res => res.json())
+    .then(data => {
+        tasks = data.map(t => ({...t, done: t.done || false}));
+        display();
+    });
+}
+
+loadTasks();
+// Check missed + reschedule
+function reschedule() {
+
+    let today = new Date();
+
+    tasks.forEach(t => {
+        let deadline = new Date(t.deadline);
+
+        if (deadline < today && !t.done) {
+            deadline.setDate(today.getDate() + 2);
+            t.deadline = deadline.toISOString().split('T')[0];
+        }
+    });
+
+    // ✅ SEND UPDATED TASKS TO BACKEND
+    fetch("/topics/update", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(tasks)
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error('HTTP ' + res.status + ': ' + res.statusText);
+        }
+        return res.json();
+    })
+    .then(data => {
+        alert(data.message);
+        display();
+    })
+    .catch(err => {
+        alert("Error rescheduling: " + err.message);
+    });
+}
+
+// Display
+function display() {
+    let div = document.getElementById("list");
+    div.innerHTML = "";
+
+    tasks.forEach(t => {
+        let el = document.createElement("div");
+        el.className = "task";
+
+        el.innerHTML = `
+            ${t.name} <br>
+            📅 New Deadline: ${t.deadline}
+        `;
+
+        div.appendChild(el);
+    });
+}
+
+display();
+
+</script>
+
+</body>
+</html>

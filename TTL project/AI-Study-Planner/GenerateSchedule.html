@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Study Schedule</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #ffffff);
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            padding: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #5f6cff;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+            text-align: center;
+        }
+
+        /* NEW INPUT SECTION */
+        .input-box {
+            margin-top: 10px;
+        }
+
+        .input-box input {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            width: 200px;
+            margin-right: 10px;
+        }
+
+        .generate-btn {
+            margin: 20px auto;
+            padding: 14px 25px;
+            background: linear-gradient(135deg, #5f6cff, #7b4dff);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .generate-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .schedule {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .day-card {
+            background: rgba(255,255,255,0.9);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .day-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .task {
+            background: #f9fbff;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 10px 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .tag {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            color: white;
+        }
+
+        .easy { background: green; }
+        .medium { background: orange; }
+        .hard { background: red; }
+
+        .task-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .complete-btn {
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .complete-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+
+        .complete-btn.completed {
+            background: #90ee90;
+            opacity: 0.7;
+        }
+
+        .checkmark {
+            display: inline-block;
+            font-size: 18px;
+            margin-left: 5px;
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        /* Edit Mode Styles */
+        .edit-mode .task {
+            cursor: move;
+            border: 2px dashed #ddd;
+        }
+
+        .edit-mode .task:hover {
+            border-color: #5f6cff;
+            background: #f0f4ff;
+        }
+
+        .remove-btn {
+            padding: 4px 8px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .remove-btn:hover {
+            background: #d32f2f;
+        }
+
+        .drag-handle {
+            margin-right: 10px;
+            cursor: move;
+            color: #666;
+        }
+
+        .edit-mode .task-actions {
+            justify-content: flex-end;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    🧠 AI Generated Study Schedule
+</div>
+
+<div class="container">
+
+    <!-- NEW FEATURE -->
+    <div class="input-box">
+        <input type="number" id="hours" placeholder="Enter Daily Study Hours (e.g. 4)">
+    </div>
+
+    <button class="generate-btn" onclick="generateSchedule()">
+        Generate Schedule
+    </button>
+
+    <div id="schedule-controls" style="display: none; margin: 20px 0;">
+        <button class="complete-btn" onclick="saveSchedule()" style="margin-right: 10px;">
+            💾 Save Schedule
+        </button>
+        <button class="complete-btn" onclick="toggleEditMode()" id="edit-btn" style="background: linear-gradient(135deg, #ff9800, #f57c00);">
+            ✏️ Edit Schedule
+        </button>
+    </div>
+
+    <div id="progress-stats" style="margin-top: 20px; padding: 15px; background: rgba(95, 108, 255, 0.1); border-radius: 10px; display: none;">
+        <strong style="color: #5f6cff;">Progress: <span id="completed-count">0</span> / <span id="total-count">0</span> tasks completed</strong>
+        <div style="width: 100%; background: #ddd; border-radius: 10px; height: 20px; margin-top: 10px; overflow: hidden;">
+            <div id="progress-bar" style="background: linear-gradient(90deg, #5f6cff, #7b4dff); height: 100%; width: 0%; transition: width 0.3s;"></div>
+        </div>
+    </div>
+
+    <div id="schedule" class="schedule"></div>
+
+</div>
+
+<script>
+
+let completedTasks = {};  // Track completed tasks
+let currentSchedule = null;  // Store current schedule data
+let isEditMode = false;  // Track edit mode state
+let draggedElement = null;  // For drag and drop
+let currentScheduleId = null;  // Store current schedule ID for updates
+
+// Check if we need to load a saved schedule
+window.onload = function() {
+    let scheduleId = localStorage.getItem('loadScheduleId');
+    if (scheduleId) {
+        localStorage.removeItem('loadScheduleId');
+        loadSavedSchedule(scheduleId);
+    }
+};
+
+function loadSavedSchedule(scheduleId) {
+    console.log("Loading schedule with ID:", scheduleId);
+    fetch(`http://127.0.0.1:5000/load_schedule/${scheduleId}`)
+    .then(res => {
+        console.log('Load schedule response status:', res.status);
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return res.json();
+    })
+    .then(data => {
+        console.log("Schedule data loaded:", data);
+        currentSchedule = data.schedule;
+        currentScheduleId = scheduleId;  // Set the schedule ID for updates
+        document.getElementById("hours").value = data.hours;
+        renderSchedule(currentSchedule);
+        
+        // Show controls
+        document.getElementById('schedule-controls').style.display = 'block';
+        document.getElementById('progress-stats').style.display = 'block';
+        updateProgressStats();
+        
+        alert("Saved schedule loaded successfully!");
+    })
+    .catch(err => {
+        console.error("Error loading schedule:", err);
+        alert("Failed to load saved schedule: " + err.message);
+    });
+}
+
+function generateSchedule() {
+
+    // Get user input
+    let dailyHours = document.getElementById("hours").value;
+
+    if (!dailyHours || dailyHours <= 0) {
+        alert("Please enter valid study hours!");
+        return;
+    }
+
+    // Reset completed tasks when generating new schedule
+    completedTasks = {};
+
+    fetch('/generate_schedule', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({hours: parseInt(dailyHours)})
+    })
+    .then(res => res.json())
+    .then(schedule => {
+        currentSchedule = schedule;  // Store the schedule
+        renderSchedule(schedule);
+        
+        // Show controls
+        document.getElementById('schedule-controls').style.display = 'block';
+        document.getElementById('progress-stats').style.display = 'block';
+        updateProgressStats();
+    })
+    .catch(err => {
+        console.error("Error generating schedule:", err);
+        alert("Failed to generate schedule. Please try again.");
+    });
+}
+
+function renderSchedule(schedule) {
+    let scheduleDiv = document.getElementById("schedule");
+    scheduleDiv.innerHTML = "";
+
+    let currentDay = 0;
+    let dayDiv;
+
+    schedule.forEach((item, index) => {
+        if (item.day !== currentDay) {
+            currentDay = item.day;
+            dayDiv = createDay(currentDay);
+            scheduleDiv.appendChild(dayDiv);
+        }
+
+        let task = document.createElement("div");
+        task.className = "task";
+        task.draggable = isEditMode;
+        task.setAttribute('data-index', index);
+        let taskId = `task_${currentDay}_${index}`;
+        task.id = taskId;
+
+        if (item.type === 'break') {
+            task.innerHTML = `
+                <div>
+                    ${isEditMode ? '<span class="drag-handle">⋮⋮</span>' : ''}
+                    ⏸ Break - ${item.time} minutes
+                    ${isEditMode ? '<button class="remove-btn" onclick="removeTask(' + index + ')">×</button>' : ''}
+                </div>
+                <div class="task-actions">
+                    <button class="complete-btn" onclick="toggleTaskComplete('${taskId}')">
+                        ✓ Task Completed
+                    </button>
+                </div>
+            `;
+            task.style.background = "#ffeaa7";  // Light yellow for breaks
+        } else {
+            let t = item.topic;
+            task.innerHTML = `
+                <div>
+                    ${isEditMode ? '<span class="drag-handle">⋮⋮</span>' : ''}
+                    <strong>${t.subject}</strong> - ${t.name}<br>
+                    ⏱ ${t.time} hrs | 📅 ${t.deadline}<br>
+                    <span class="tag ${t.difficulty}">
+                        ${t.difficulty.toUpperCase()}
+                    </span>
+                    ${isEditMode ? '<button class="remove-btn" onclick="removeTask(' + index + ')">×</button>' : ''}
+                </div>
+                <div class="task-actions">
+                    <button class="complete-btn ${t.done ? 'completed' : ''}" onclick="toggleTaskComplete('${taskId}')">
+                        ${t.done ? '✓ Completed' : '✓ Mark as Completed'}
+                    </button>
+                </div>
+            `;
+        }
+
+        // Add drag and drop event listeners
+        if (isEditMode) {
+            task.addEventListener('dragstart', handleDragStart);
+            task.addEventListener('dragover', handleDragOver);
+            task.addEventListener('drop', handleDrop);
+            task.addEventListener('dragend', handleDragEnd);
+        }
+
+        dayDiv.appendChild(task);
+    });
+}
+
+function toggleTaskComplete(taskId) {
+    let parts = taskId.split('_');
+    let index = parseInt(parts[2]);
+    if (currentSchedule && currentSchedule[index]) {
+        currentSchedule[index].topic.done = !currentSchedule[index].topic.done;
+        renderSchedule(currentSchedule);
+        updateProgressStats();
+        
+        // Always save to backend - both schedule and topics
+        let topic = currentSchedule[index].topic;
+        
+        // First, update the schedule
+        if (currentScheduleId) {
+            saveScheduleUpdate(true);  // Silent update
+        }
+        
+        // Then, update the topic in the master topics.json
+        fetch('/mark_task_complete', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                subject: topic.subject, 
+                name: topic.name, 
+                completed: topic.done
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            console.log('Topic updated:', data);
+        })
+        .catch(err => console.error('Error updating topic:', err));
+    }
+}
+
+function saveScheduleUpdate(silent = false) {
+    if (!currentScheduleId || !currentSchedule) return;
+    fetch('/update_schedule/' + currentScheduleId, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({schedule: currentSchedule})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (!silent) alert("Schedule updated successfully!");
+    })
+    .catch(err => {
+        console.error("Error updating schedule:", err);
+        if (!silent) alert("Failed to update schedule");
+    });
+}
+
+function saveSchedule() {
+    if (!currentSchedule) {
+        alert("No schedule to save!");
+        return;
+    }
+
+    let dailyHours = document.getElementById("hours").value;
+    
+    fetch('/save_schedule', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            schedule: currentSchedule,
+            hours: parseInt(dailyHours)
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Schedule saved successfully!");
+        console.log("Saved schedule ID:", data.schedule_id);
+    })
+    .catch(err => {
+        console.error("Error saving schedule:", err);
+        alert("Failed to save schedule. Please try again.");
+    });
+}
+
+function toggleEditMode() {
+    isEditMode = !isEditMode;
+    let editBtn = document.getElementById('edit-btn');
+    let scheduleDiv = document.getElementById('schedule');
+    
+    if (isEditMode) {
+        editBtn.innerHTML = '✅ Save Changes';
+        editBtn.onclick = saveChanges;
+        editBtn.style.background = 'linear-gradient(135deg, #4caf50, #45a049)';
+        scheduleDiv.classList.add('edit-mode');
+    } else {
+        editBtn.innerHTML = '✏️ Edit Schedule';
+        editBtn.onclick = toggleEditMode;
+        editBtn.style.background = 'linear-gradient(135deg, #ff9800, #f57c00)';
+        scheduleDiv.classList.remove('edit-mode');
+    }
+    
+    // Re-render schedule with edit mode
+    if (currentSchedule) {
+        renderSchedule(currentSchedule);
+    }
+}
+
+function saveChanges() {
+    // Exit edit mode
+    isEditMode = false;
+    let editBtn = document.getElementById('edit-btn');
+    let scheduleDiv = document.getElementById('schedule');
+    
+    editBtn.innerHTML = '✏️ Edit Schedule';
+    editBtn.onclick = toggleEditMode;
+    editBtn.style.background = 'linear-gradient(135deg, #ff9800, #f57c00)';
+    scheduleDiv.classList.remove('edit-mode');
+    
+    // Re-render schedule in normal mode
+    renderSchedule(currentSchedule);
+    
+    alert("Changes saved! You can save the updated schedule using the 'Save Schedule' button.");
+}
+
+function removeTask(index) {
+    if (confirm("Are you sure you want to remove this task?")) {
+        currentSchedule.splice(index, 1);
+        renderSchedule(currentSchedule);
+        updateProgressStats();
+    }
+}
+
+// Drag and Drop Functions
+function handleDragStart(e) {
+    draggedElement = e.target;
+    e.target.style.opacity = '0.5';
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.target.style.borderColor = '#5f6cff';
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    e.target.style.borderColor = '#ddd';
+    
+    if (draggedElement !== e.target && e.target.classList.contains('task')) {
+        let draggedIndex = parseInt(draggedElement.getAttribute('data-index'));
+        let targetIndex = parseInt(e.target.getAttribute('data-index'));
+        
+        // Swap tasks in the schedule array
+        let temp = currentSchedule[draggedIndex];
+        currentSchedule[draggedIndex] = currentSchedule[targetIndex];
+        currentSchedule[targetIndex] = temp;
+        
+        // Re-render the schedule
+        renderSchedule(currentSchedule);
+    }
+}
+
+function handleDragEnd(e) {
+    e.target.style.opacity = '1';
+    draggedElement = null;
+}
+
+function updateProgressStats() {
+    if (!currentSchedule) return;
+    
+    let totalTasks = currentSchedule.filter(item => item.type !== 'break').length;
+    let completedCount = currentSchedule.filter(item => item.type !== 'break' && item.topic.done).length;
+    let progressPercent = totalTasks > 0 ? (completedCount / totalTasks) * 100 : 0;
+
+    document.getElementById('completed-count').textContent = completedCount;
+    document.getElementById('total-count').textContent = totalTasks;
+    document.getElementById('progress-bar').style.width = progressPercent + '%';
+}
+
+function createDay(day) {
+    let div = document.createElement("div");
+    div.className = "day-card";
+    div.innerHTML = `<div class="day-title">📅 Day ${day}</div>`;
+    return div;
+}
+
+</script>
+
+</body>
+</html>

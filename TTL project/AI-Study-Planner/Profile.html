@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1), 0 0 0 1px rgba(255,255,255,0.8);
+            display: flex;
+            gap: 50px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* LEFT SIDE */
+        .left {
+            width: 35%;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(145deg, #ffffff, #f8f9ff);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+        }
+
+        .left img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid #ffffff;
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+        }
+
+        .left img:hover {
+            transform: scale(1.08) rotate(5deg);
+            box-shadow: 0 30px 60px rgba(102, 126, 234, 0.3);
+        }
+
+        .upload {
+            margin-top: 20px;
+        }
+
+        .upload input {
+            display: none;
+        }
+
+        .upload label {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .upload label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .name {
+            margin-top: 25px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .role {
+            color: #718096;
+            font-size: 16px;
+            margin-top: 8px;
+            font-weight: 400;
+        }
+
+        /* RIGHT SIDE */
+        .right {
+            width: 65%;
+        }
+
+        .section {
+            margin-bottom: 35px;
+            padding: 30px;
+            background: linear-gradient(145deg, #f8f9fa, #ffffff);
+            border-radius: 20px;
+            border-left: 6px solid #667eea;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .section h3 {
+            margin: 0 0 20px 0;
+            color: #2d3748;
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h3::before {
+            content: '✨';
+            font-size: 24px;
+        }
+
+        .field {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        label::before {
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-group {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        .update-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .update-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #fed7d7, #feb2b2);
+            color: #c53030;
+            box-shadow: 0 8px 25px rgba(197, 48, 48, 0.2);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(197, 48, 48, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                width: 95%;
+                padding: 20px;
+                gap: 30px;
+            }
+            .left, .right {
+                width: 100%;
+            }
+            .left img {
+                width: 150px;
+                height: 150px;
+            }
+            .name {
+                font-size: 24px;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT SIDE -->
+    <div class="left">
+        <img id="profileImg" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+
+        <div class="upload">
+            <input type="file" id="fileInput" accept="image/*" onchange="uploadImage(event)">
+            <label for="fileInput">Choose Image</label>
+        </div>
+
+        <div class="name" id="displayName">Student</div>
+        <div class="role">AI Study Planner User</div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right">
+
+        <div class="section">
+            <h3>Basic Information</h3>
+
+            <div class="field">
+                <label>Name</label>
+                <input type="text" id="name">
+            </div>
+
+            <div class="field">
+                <label>Email</label>
+                <input type="email" id="email" disabled>
+            </div>
+
+            <div class="field">
+                <label>New Password</label>
+                <input type="password" id="password">
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Study Settings</h3>
+
+            <div class="field">
+                <label>Daily Study Hours</label>
+                <input type="number" id="hours">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="update-btn" onclick="saveProfile()">Update</button>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// Load profile
+function loadProfile() {
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    // If no user → redirect to login
+    if (!user) {
+        alert("Please login first!");
+        window.location.href = "login.html";
+        return;
+    }
+
+    document.getElementById("name").value = user.name || "";
+    document.getElementById("email").value = user.email || "";
+    document.getElementById("hours").value = user.hours || "";
+    document.getElementById("displayName").innerText = user.name || "User";
+
+    if (user.image) {
+        document.getElementById("profileImg").src = user.image;
+    }
+}
+
+// Upload Image
+function uploadImage(event) {
+    let file = event.target.files[0];
+
+    if (file) {
+        let reader = new FileReader();
+
+        reader.onload = function(e) {
+            document.getElementById("profileImg").src = e.target.result;
+
+            let user = JSON.parse(localStorage.getItem("user")) || {};
+            user.image = e.target.result;
+
+            localStorage.setItem("user", JSON.stringify(user));
+        };
+
+        reader.readAsDataURL(file);
+    }
+}
+
+// Save Profile
+function saveProfile() {
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user) {
+        alert("User not found!");
+        return;
+    }
+
+    user.name = document.getElementById("name").value;
+    user.password = document.getElementById("password").value;
+    user.hours = document.getElementById("hours").value;
+
+    localStorage.setItem("user", JSON.stringify(user));
+
+    alert("Profile Updated!");
+    loadProfile();
+}
+
+// Logout
+function logout() {
+    localStorage.removeItem("user"); // ✅ clear user
+    alert("Logged Out!");
+    window.location.href = "login.html";
+}
+
+loadProfile();
+
+</script>
+
+</body>
+</html>

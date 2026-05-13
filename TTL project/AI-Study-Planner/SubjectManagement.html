@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subject Management</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #eef2f7;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #5f6cff, #7b4dff);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        /* Container */
+        .container {
+            width: 60%;
+            margin: 30px auto;
+        }
+
+        /* Add Box */
+        .add-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-box input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #00c9ff, #92fe9d);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Subject Cards */
+        .subject-list {
+            margin-top: 20px;
+        }
+
+        .subject-card {
+            background: white;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .subject-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        .btn-group button {
+            margin-left: 8px;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: #ffc107;
+        }
+
+        .delete-btn {
+            background: #ff4b5c;
+            color: white;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    📚 Subject Management
+</div>
+
+<div class="container">
+
+    <!-- Add Subject -->
+    <div class="add-box">
+        <input type="text" id="subjectInput" placeholder="Enter subject name...">
+        <button class="add-btn" onclick="addSubject()">Add Subject</button>
+    </div>
+
+    <!-- Subject List -->
+    <div class="subject-list" id="subjectList"></div>
+
+</div>
+
+<script>
+let subjects = [];
+
+function loadSubjects() {
+    fetch('http://127.0.0.1:5000/subjects')
+    .then(res => res.json())
+    .then(data => {
+        subjects = data;
+        displaySubjects();
+    });
+}
+
+function displaySubjects() {
+    const list = document.getElementById("subjectList");
+    list.innerHTML = "";
+
+    subjects.forEach((sub, index) => {
+        let div = document.createElement("div");
+        div.className = "subject-card";
+
+        div.innerHTML = `
+            <div class="subject-name">${sub}</div>
+            <div class="btn-group">
+                <button class="edit-btn" onclick="editSubject(${index})">Edit</button>
+                <button class="delete-btn" onclick="deleteSubject(${index})">Delete</button>
+            </div>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+// Add Subject
+function addSubject() {
+    let input = document.getElementById("subjectInput");
+    let value = input.value.trim();
+
+    if (value === "") {
+        alert("Enter subject name!");
+        return;
+    }
+
+    fetch('http://127.0.0.1:5000/subjects', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({subject: value})
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        input.value = "";
+        loadSubjects();
+    });
+}
+
+// Delete Subject
+function deleteSubject(index) {
+    // For simplicity, reload all, but ideally delete by id
+    subjects.splice(index, 1);
+    displaySubjects();
+}
+
+// Edit Subject
+function editSubject(index) {
+    let newName = prompt("Edit Subject Name:", subjects[index]);
+
+    if (newName && newName.trim() !== "") {
+        subjects[index] = newName;
+        displaySubjects();
+    }
+}
+
+// Initial Load
+loadSubjects();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Study Planner Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6fb;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: linear-gradient(180deg, #5f6cff, #7b4dff);
+            color: white;
+            padding: 20px;
+        }
+
+        .menu div {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .menu div:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn {
+            background: #5f6cff;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .card {
+            padding: 20px;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .c1 { background: linear-gradient(45deg, #6a11cb, #2575fc); }
+        .c2 { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
+        .c3 { background: linear-gradient(45deg, #36d1dc, #5b86e5); }
+        .c4 { background: linear-gradient(45deg, #00c9ff, #92fe9d); }
+
+        .streak {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+        }
+
+        .calendar {
+            margin-top: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day {
+            background: #f1f3f9;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .timer {
+            margin-top: 20px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .time {
+            font-size: 50px;
+            margin: 20px 0;
+        }
+
+        .timer input {
+            padding: 8px;
+            border-radius: 6px;
+            border: none;
+            width: 80px;
+            text-align: center;
+        }
+
+        .timer button {
+            margin: 5px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Study Planner</h2>
+    <div class="menu">
+        <div>📊 Dashboard</div>
+        <div onclick="window.location.href='http://127.0.0.1:5000/topic.html'">📚 Topics</div>
+        <div onclick="window.location.href='http://127.0.0.1:5000/profile.html'">🎯 Profile</div>
+        <div onclick="window.location.href='http://127.0.0.1:5000/reschedule.html'">🔄 Reschedule</div>
+        <div onclick="window.location.href='http://127.0.0.1:5000/generateschedule.html'">🚀 Generate Schedule</div>
+        <div onclick="window.location.href='http://127.0.0.1:5000/progress.html'">📈 Progress Analytics</div>
+        <div onclick="loadSavedSchedules()">📅 Saved Schedules</div>
+    </div>
+</div>
+
+<div class="main">
+ 
+    <div class="topbar">
+    <h1>Dashboard</h1>
+
+    <div style="display:flex; align-items:center; gap:10px;">
+        <img id="navImg" src="" style="width:40px; height:40px; border-radius:50%;">
+        <button class="btn" id="loginBtn" onclick="window.location.href='login.html'">Login</button>
+        <button class="btn" id="logoutBtn" onclick="logout()" style="display:none;">Logout</button>
+    </div>
+</div>
+
+    <div class="cards">
+        <div class="card c1">0<br>Total Topics</div>
+        <div class="card c2">0<br>Completed</div>
+        <div class="card c3">0.0<br>Study Hours</div>
+        <div class="card c4">0%<br>Completion</div>
+    </div>
+
+    <div class="streak">
+        🔥 7 Day Streak
+    </div>
+
+    <!-- UPDATED CALENDAR -->
+    <div class="calendar">
+        <h3>Weekly Calendar</h3>
+        <div class="days" id="calendarDays"></div>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer">
+        <h3>Pomodoro Timer</h3>
+
+        <div>
+            Set Minutes:
+            <input type="number" id="minutesInput" value="25" min="1">
+            <button onclick="setTime()">Set</button>
+        </div>
+
+        <div class="time" id="time">25:00</div>
+
+        <button onclick="startTimer()">Start</button>
+        <button onclick="pauseTimer()">Pause</button>
+        <button onclick="resetTimer()">Reset</button>
+    </div>
+
+    <!-- GENERATE SCHEDULE SECTION -->
+<div id="scheduleSection" style="display:none; margin-top:30px;">
+
+    <h2>🧠 AI Generated Study Schedule</h2>
+
+    <input type="number" id="hours" placeholder="Enter Daily Study Hours">
+
+    <button class="btn" onclick="generateSchedule()">
+        Generate Schedule
+    </button>
+
+    <div id="schedule"></div>
+
+</div>
+
+</div>
+
+ <script>
+
+// FETCH TOPICS FROM BACKEND
+function loadDashboard() {
+    fetch("http://127.0.0.1:5000/topics")
+    .then(res => res.json())
+    .then(data => {
+
+        let total = data.length;
+        let completed = data.filter(t => t.done).length || 0;
+
+        let totalHours = 0;
+        data.forEach(t => {
+            totalHours += Number(t.time);
+        });
+
+        let percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        // UPDATE UI
+        document.querySelector(".c1").innerHTML = `${total}<br>Total Topics`;
+        document.querySelector(".c2").innerHTML = `${completed}<br>Completed`;
+        document.querySelector(".c3").innerHTML = `${totalHours}<br>Study Hours`;
+        document.querySelector(".c4").innerHTML = `${percent}%<br>Completion`;
+    });
+}
+
+loadDashboard();
+
+
+// -------- CALENDAR --------
+function generateCalendar() {
+    const daysContainer = document.getElementById("calendarDays");
+    daysContainer.innerHTML = "";
+
+    const today = new Date();
+
+    for (let i = 0; i < 7; i++) {
+        let date = new Date();
+        date.setDate(today.getDate() + i);
+
+        let dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+        let dayNum = date.getDate();
+
+        let div = document.createElement("div");
+        div.className = "day";
+        div.innerHTML = `${dayName}<br>${dayNum}`;
+
+        daysContainer.appendChild(div);
+    }
+}
+generateCalendar();
+
+
+// -------- TIMER --------
+let time = 1500;
+let timer;
+
+function updateDisplay() {
+    let minutes = Math.floor(time / 60);
+    let seconds = time % 60;
+    document.getElementById("time").innerText =
+        minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+}
+
+function setTime() {
+    let minutes = document.getElementById("minutesInput").value;
+    time = minutes * 60;
+    updateDisplay();
+}
+
+function startTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => {
+        if (time > 0) {
+            time--;
+            updateDisplay();
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    clearInterval(timer);
+}
+
+function resetTimer() {
+    clearInterval(timer);
+    setTime();
+}
+
+// -------- Profile --------
+function loadUserData() {
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user) {
+        document.getElementById("loginBtn").style.display = "inline-block";
+        document.getElementById("logoutBtn").style.display = "none";
+        return;
+    }
+
+    document.getElementById("loginBtn").style.display = "none";
+    document.getElementById("logoutBtn").style.display = "inline-block";
+
+    document.querySelector(".topbar h1").innerText = "Welcome, " + user.name;
+
+    if (user.image) {
+        document.getElementById("navImg").src = user.image;
+    }
+}
+
+// Logout function
+function logout() {
+    localStorage.removeItem("user");
+    alert("Logged Out!");
+    window.location.href = "http://127.0.0.1:5000/login.html";
+}
+
+// Load Saved Schedules function
+function loadSavedSchedules() {
+    console.log('Loading saved schedules...');
+    fetch('http://127.0.0.1:5000/get_schedules')
+    .then(res => {
+        console.log('Response status:', res.status);
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return res.json();
+    })
+    .then(schedules => {
+        console.log('Schedules received:', schedules);
+        if (!schedules || schedules.length === 0) {
+            alert("No saved schedules found. Generate and save a schedule first!");
+            return;
+        }
+        
+        // Create a modal or popup to show saved schedules
+        let modal = document.createElement('div');
+        modal.style.cssText = `
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); display: flex; align-items: center;
+            justify-content: center; z-index: 1000;
+        `;
+        
+        let content = document.createElement('div');
+        content.style.cssText = `
+            background: white; padding: 20px; border-radius: 10px;
+            max-width: 600px; max-height: 80vh; overflow-y: auto;
+        `;
+        
+        content.innerHTML = `
+            <h2>📅 Saved Schedules</h2>
+            <div id="schedules-list"></div>
+            <button onclick="this.parentElement.parentElement.remove()" 
+                    style="margin-top: 20px; padding: 10px 20px; background: #5f6cff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                Close
+            </button>
+        `;
+        
+        let listDiv = content.querySelector('#schedules-list');
+        schedules.forEach(schedule => {
+            let scheduleDiv = document.createElement('div');
+            scheduleDiv.style.cssText = `
+                border: 1px solid #ddd; padding: 15px; margin: 10px 0;
+                border-radius: 8px; display: flex; justify-content: space-between; align-items: center;
+            `;
+            scheduleDiv.innerHTML = `
+                <div>
+                    <strong>${schedule.name}</strong><br>
+                    Created: ${new Date(schedule.created_at).toLocaleDateString()}<br>
+                    Tasks: ${schedule.schedule.length}
+                </div>
+                <button onclick="loadSchedule(${schedule.id})" style="padding: 8px 16px; background: #5f6cff; color: white; border: none; border-radius: 5px; cursor: pointer;">Open</button>
+            `;
+            listDiv.appendChild(scheduleDiv);
+        });
+        
+        modal.appendChild(content);
+        document.body.appendChild(modal);
+    })
+    .catch(err => {
+        console.error("Error loading schedules:", err);
+        alert("Failed to load saved schedules: " + err.message);
+    });
+}
+
+// Function to load a specific schedule
+function loadSchedule(scheduleId) {
+    localStorage.setItem('loadScheduleId', scheduleId);
+    window.location.href = 'http://127.0.0.1:5000/generateschedule.html';
+}
+ 
+
+// -------- Generate Schedule --------
+function showSchedule() {
+    document.getElementById("scheduleSection").style.display = "block";
+
+    // Optional: scroll down automatically
+    document.getElementById("scheduleSection").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+
+function generateSchedule() {
+
+    let dailyHours = document.getElementById("hours").value;
+
+    if (!dailyHours || dailyHours <= 0) {
+        alert("Enter valid hours!");
+        return;
+    }
+
+    fetch('http://127.0.0.1:5000/generate_schedule', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({hours: parseInt(dailyHours)})
+    })
+    .then(res => res.json())
+    .then(schedule => {
+
+        let scheduleDiv = document.getElementById("schedule");
+        scheduleDiv.innerHTML = "";
+
+        let currentDay = 0;
+        let dayDiv;
+
+        schedule.forEach(item => {
+
+            if (item.day !== currentDay) {
+                currentDay = item.day;
+
+                dayDiv = document.createElement("div");
+                dayDiv.style.background = "white";
+                dayDiv.style.padding = "15px";
+                dayDiv.style.margin = "10px";
+                dayDiv.style.borderRadius = "10px";
+
+                dayDiv.innerHTML = `<h3>📅 Day ${currentDay}</h3>`;
+
+                scheduleDiv.appendChild(dayDiv);
+            }
+
+            let t = item.topic;
+
+            let task = document.createElement("div");
+            task.innerHTML = `
+                <b>${t.subject}</b> - ${t.name}<br>
+                ⏱ ${t.time} hrs | 📅 ${t.deadline}
+            `;
+
+            dayDiv.appendChild(task);
+        });
+    });
+}
+
+
+loadDashboard();
+loadUserData();
+
+</script>
+
+</body>
+</html>

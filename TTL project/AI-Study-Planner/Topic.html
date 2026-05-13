@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Topic / Syllabus Entry</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #dfe9f3, #ffffff);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #5f6cff, #7b4dff);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 85%;
+            margin: 30px auto;
+        }
+
+        /* Form */
+        .form-box {
+            background: rgba(255,255,255,0.9);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input, select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .form-box button {
+            grid-column: span 2;
+            padding: 12px;
+            background: linear-gradient(135deg, #00c9ff, #92fe9d);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        /* Topic List */
+        .topic-list {
+            margin-top: 25px;
+        }
+
+        .topic-card {
+            background: white;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topic-details {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .tag {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: white;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .easy { background: green; }
+        .medium { background: orange; }
+        .hard { background: red; }
+
+        .delete-btn {
+            background: #ff4b5c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    📚 Topic / Syllabus Entry
+</div>
+
+<div class="container">
+
+    <!-- FORM -->
+    <div class="form-box">
+
+        <div class="field">
+            <label>Subject Name</label>
+            <input type="text" id="subject">
+        </div>
+
+        <div class="field">
+            <label>Topic Name</label>
+            <input type="text" id="topic">
+        </div>
+
+        <div class="field">
+            <label>Difficulty Level</label>
+            <select id="difficulty">
+                <option value="">Select</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Estimated Study Time (Hours)</label>
+            <input type="number" id="time">
+        </div>
+
+        <div class="field" style="grid-column: span 2;">
+            <label>📅 Deadline Date</label>
+            <input type="date" id="deadline">
+        </div>
+
+        <button onclick="addTopic()">Add Topic</button>
+
+    </div>
+
+    <!-- TOPIC LIST -->
+    <div class="topic-list" id="topicList"></div>
+
+</div>
+
+<script>
+let topics = [];
+
+ function loadTopics() {
+    fetch('http://127.0.0.1:5000/topics')
+    .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch topics");
+        return res.json();
+    })
+    .then(data => {
+        topics = data;
+        displayTopics();
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Cannot load topics. Backend issue!");
+    });
+}
+
+function displayTopics() {
+    const list = document.getElementById("topicList");
+    list.innerHTML = "";
+
+    topics.forEach((t, index) => {
+        let div = document.createElement("div");
+        div.className = "topic-card";
+
+        div.innerHTML = `
+            <div class="topic-details">
+                <strong>${t.subject}</strong> - ${t.name}<br>
+                ⏱ ${t.time} hrs | 📅 Deadline: ${t.deadline}<br>
+                <span class="tag ${t.difficulty}">${t.difficulty.toUpperCase()}</span>
+            </div>
+            <button class="delete-btn" onclick="deleteTopic(${index})">Delete</button>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+ function addTopic() {
+    let subject = document.getElementById("subject").value;
+    let name = document.getElementById("topic").value;
+    let difficulty = document.getElementById("difficulty").value;
+    let time = document.getElementById("time").value;
+    let deadline = document.getElementById("deadline").value;
+
+    if (!subject || !name || !difficulty || !time || !deadline) {
+        alert("Fill all fields!");
+        return;
+    }
+
+    let topic = { subject, name, difficulty, time, deadline };
+
+    fetch('http://127.0.0.1:5000/topics', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ topic })
+    })
+    .then(res => {
+        if (!res.ok) throw new Error("Failed to add topic");
+        return res.json();
+    })
+    .then(data => {
+        alert(data.message);
+
+        // CLEAR FORM
+        document.getElementById("subject").value = "";
+        document.getElementById("topic").value = "";
+        document.getElementById("difficulty").value = "";
+        document.getElementById("time").value = "";
+        document.getElementById("deadline").value = "";
+
+        // RELOAD TOPICS
+        loadTopics();
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error adding topic. Check backend!");
+    });
+}
+
+function deleteTopic(index) {
+    topics.splice(index, 1);
+    displayTopics();
+}
+
+loadTopics();
+</script>
+
+</body>
+</html>

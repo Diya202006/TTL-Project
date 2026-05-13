@@ -1,0 +1,448 @@
+[
+    {
+        "id": 1,
+        "hours": 6,
+        "schedule": [
+            {
+                "day": 1,
+                "topic": {
+                    "deadline": "2026-04-30",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "Derivative",
+                    "priority": 8,
+                    "subject": "Maths",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 1,
+                "topic": {
+                    "deadline": "2026-04-30",
+                    "difficulty": "medium",
+                    "done": false,
+                    "name": "fluid Mechanic",
+                    "priority": 7,
+                    "subject": "Chemistry",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 1,
+                "topic": {
+                    "deadline": "2026-04-30",
+                    "difficulty": "medium",
+                    "done": false,
+                    "name": "Gravity",
+                    "priority": 7,
+                    "subject": "physics",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-04-30",
+                    "difficulty": "medium",
+                    "done": false,
+                    "name": "Chemical equilibrium",
+                    "priority": 7,
+                    "subject": "Chemistry",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-04-30",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Logic Gates",
+                    "priority": 6,
+                    "subject": "Electronics",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-04-30",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Logic Gates",
+                    "priority": 6,
+                    "subject": "Electronics",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TTL Project",
+                    "priority": 6,
+                    "subject": "TTL",
+                    "time": "3"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-05-01",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Test",
+                    "priority": 6,
+                    "subject": "Test",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TPMS Project",
+                    "priority": 6,
+                    "subject": "TPMS",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "medium",
+                    "done": false,
+                    "name": "MLSA Project",
+                    "priority": 5,
+                    "subject": "MLSA",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-05-05",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TPMS Project",
+                    "priority": 4,
+                    "subject": "TPMS",
+                    "time": "2"
+                }
+            }
+        ],
+        "created_at": "2026-04-29T09:42:29.871800",
+        "name": "Schedule 1 (6 hours/day)"
+    },
+    {
+        "id": 2,
+        "hours": 6,
+        "schedule": [
+            {
+                "day": 1,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "hard",
+                    "done": true,
+                    "name": "Derivative",
+                    "priority": 8,
+                    "subject": "Maths",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 1,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TTL Project",
+                    "priority": 8,
+                    "subject": "TTL",
+                    "time": "3"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TPMS Project",
+                    "priority": 8,
+                    "subject": "TPMS",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "medium",
+                    "done": false,
+                    "name": "fluid Mechanic",
+                    "priority": 7,
+                    "subject": "Chemistry",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "medium",
+                    "done": false,
+                    "name": "Gravity",
+                    "priority": 7,
+                    "subject": "physics",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "medium",
+                    "done": false,
+                    "name": "Chemical equilibrium",
+                    "priority": 7,
+                    "subject": "Chemistry",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "medium",
+                    "done": false,
+                    "name": "MLSA Project",
+                    "priority": 7,
+                    "subject": "MLSA",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Logic Gates",
+                    "priority": 6,
+                    "subject": "Electronics",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Logic Gates",
+                    "priority": 6,
+                    "subject": "Electronics",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-05-03",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Test",
+                    "priority": 6,
+                    "subject": "Test",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 4,
+                "topic": {
+                    "deadline": "2026-05-05",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TPMS Project",
+                    "priority": 6,
+                    "subject": "TPMS",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 4,
+                "topic": {
+                    "deadline": "2026-05-07",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TPMS Project",
+                    "priority": 4,
+                    "subject": "TPMS",
+                    "time": "2"
+                }
+            }
+        ],
+        "created_at": "2026-05-01T13:07:25.872182",
+        "name": "Schedule 2 (6 hours/day)",
+        "updated_at": "2026-05-05T15:11:59.871851"
+    },
+    {
+        "id": 3,
+        "hours": 6,
+        "schedule": [
+            {
+                "day": 1,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "hard",
+                    "done": true,
+                    "name": "Derivative",
+                    "priority": 8,
+                    "subject": "Maths",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 1,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "hard",
+                    "done": true,
+                    "name": "TTL Project",
+                    "priority": 8,
+                    "subject": "TTL",
+                    "time": "3"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "hard",
+                    "done": true,
+                    "name": "TPMS Project",
+                    "priority": 8,
+                    "subject": "TPMS",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "medium",
+                    "done": true,
+                    "name": "fluid Mechanic",
+                    "priority": 7,
+                    "subject": "Chemistry",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 2,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "medium",
+                    "done": true,
+                    "name": "Gravity",
+                    "priority": 7,
+                    "subject": "physics",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "medium",
+                    "done": true,
+                    "name": "Chemical equilibrium",
+                    "priority": 7,
+                    "subject": "Chemistry",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-05-02",
+                    "difficulty": "medium",
+                    "done": true,
+                    "name": "MLSA Project",
+                    "priority": 7,
+                    "subject": "MLSA",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Logic Gates",
+                    "priority": 6,
+                    "subject": "Electronics",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-04-03",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Logic Gates",
+                    "priority": 6,
+                    "subject": "Electronics",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 3,
+                "topic": {
+                    "deadline": "2026-05-03",
+                    "difficulty": "easy",
+                    "done": false,
+                    "name": "Test",
+                    "priority": 6,
+                    "subject": "Test",
+                    "time": "1"
+                }
+            },
+            {
+                "day": 4,
+                "topic": {
+                    "deadline": "2026-05-05",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TPMS Project",
+                    "priority": 6,
+                    "subject": "TPMS",
+                    "time": "2"
+                }
+            },
+            {
+                "day": 4,
+                "topic": {
+                    "deadline": "2026-05-07",
+                    "difficulty": "hard",
+                    "done": false,
+                    "name": "TPMS Project",
+                    "priority": 4,
+                    "subject": "TPMS",
+                    "time": "2"
+                }
+            }
+        ],
+        "created_at": "2026-05-01T13:12:11.277754",
+        "name": "Schedule 3 (6 hours/day)",
+        "updated_at": "2026-05-05T15:09:54.390886"
+    }
+]

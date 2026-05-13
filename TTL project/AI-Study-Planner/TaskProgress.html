@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Completion & Rescheduling</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #ffffff);
+            color: #333;
+            text-align: center;
+        }
+
+        .header {
+            padding: 20px;
+            font-size: 26px;
+            font-weight: bold;
+            color: #5f6cff;
+        }
+
+        .container {
+            width: 85%;
+            margin: auto;
+        }
+
+        .task-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .done {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .progress {
+            margin: 20px 0;
+            font-size: 18px;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 10px;
+            background: linear-gradient(135deg, #5f6cff, #7b4dff);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    ✅ Task Completion & 🔄 Rescheduling
+</div>
+
+<div class="container">
+
+    <div id="taskList"></div>
+
+    <div class="progress" id="progress"></div>
+
+    <button onclick="reschedule()">Reschedule Missed Tasks</button>
+
+</div>
+
+<script>
+
+// SAMPLE TASKS (later connect with schedule)
+let tasks = [
+    {name:"Integration", subject:"Math", deadline:"2026-04-05", completed:false},
+    {name:"Thermodynamics", subject:"Physics", deadline:"2026-04-06", completed:false},
+    {name:"Linked List", subject:"CS", deadline:"2026-04-10", completed:false}
+];
+
+// Display Tasks
+function displayTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((t, index) => {
+
+        let div = document.createElement("div");
+        div.className = "task-card";
+
+        div.innerHTML = `
+            <div class="${t.completed ? 'done' : ''}">
+                <strong>${t.subject}</strong> - ${t.name}<br>
+                📅 ${t.deadline}
+            </div>
+            <input type="checkbox" ${t.completed ? "checked" : ""} 
+                onchange="toggleTask(${index})">
+        `;
+
+        list.appendChild(div);
+    });
+
+    updateProgress();
+}
+
+// Toggle Completion
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    displayTasks();
+}
+
+// Update Progress
+function updateProgress() {
+    let total = tasks.length;
+    let done = tasks.filter(t => t.completed).length;
+
+    document.getElementById("progress").innerText =
+        `Progress: ${done} / ${total} Completed`;
+}
+
+// Reschedule Missed Tasks
+function reschedule() {
+
+    let today = new Date();
+
+    tasks.forEach(t => {
+        let deadline = new Date(t.deadline);
+
+        if (deadline < today && !t.completed) {
+            // Push to future (2 days ahead)
+            deadline.setDate(today.getDate() + 2);
+            t.deadline = deadline.toISOString().split('T')[0];
+        }
+    });
+
+    alert("Missed tasks rescheduled!");
+    displayTasks();
+}
+
+// Initial Load
+displayTasks();
+
+</script>
+
+</body>
+</html>

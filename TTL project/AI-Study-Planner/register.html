@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - AI Study Planner</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            display: flex;
+            width: 900px;
+            height: 520px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .left {
+            width: 50%;
+            background: url("https://i.pinimg.com/736x/24/66/67/24666741f62d98ed9baffc08d2285e32.jpg") no-repeat center center/cover;
+        }
+
+        .right {
+            width: 50%;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #f7f9fc;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 12px;
+            background: #0072ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+        }
+
+        .success-box {
+            display: none;
+            text-align: center;
+            background: #e6ffed;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .link a {
+            color: #0072ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="left"></div>
+
+    <div class="right">
+        <h2>Register</h2>
+
+        <!-- SUCCESS MESSAGE -->
+        <div class="success-box" id="successBox">
+            ✅ Registration Successful! Redirecting to login...
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <input type="text" id="name" placeholder="Enter Name">
+        <input type="email" id="email" placeholder="Enter Email">
+        <input type="password" id="password" placeholder="Enter Password">
+        <input type="number" id="hours" placeholder="Daily Study Hours">
+
+        <button onclick="register()">Register</button>
+
+        <div class="link">
+            Already have an account? 
+            <a href="http://127.0.0.1:5000/login.html">Login</a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function register() {
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+    let hours = document.getElementById("hours").value;
+    let error = document.getElementById("error");
+
+    error.innerHTML = "";
+
+    if (!name || !email || !password || !hours) {
+        error.innerHTML = "All fields are required!";
+        return;
+    }
+
+    fetch("http://127.0.0.1:5000/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name, email, password, hours})
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.message === "Registration successful") {
+            document.getElementById("successBox").style.display = "block";
+
+            setTimeout(() => {
+                window.location.href = "http://127.0.0.1:5000/login.html";
+            }, 2000);
+        } else {
+            document.getElementById("error").innerHTML = data.message;
+        }
+    })
+    .catch(() => {
+        document.getElementById("error").innerHTML = "Server error!";
+    });
+}
+
+ 
+ 
+ 
+</script>
+
+</body>
+</html>

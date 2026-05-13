@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Completion</title>
+    <style>
+        body {
+            font-family: 'Segoe UI';
+            background: linear-gradient(135deg, #e3f2fd, #ffffff);
+            margin: 0;
+            text-align: center;
+        }
+
+        h2 {
+            padding: 20px;
+            color: #5f6cff;
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+
+        .task-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .progress {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h2>✅ Task Completion</h2>
+
+<div class="container" id="taskList"></div>
+
+<div class="progress" id="progress"></div>
+
+<button class="generate-btn" onclick="goToReschedule()">
+    Reschedule
+</button>
+
+<script>
+
+let tasks = [
+    {name:"Integration", subject:"Math", completed:false},
+    {name:"Thermodynamics", subject:"Physics", completed:false},
+    {name:"Linked List", subject:"CS", completed:false}
+];
+
+// Display Tasks
+function displayTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((t, index) => {
+        if (!t.completed) {
+            let div = document.createElement("div");
+            div.className = "task-card";
+
+            div.innerHTML = `
+                ${t.subject} - ${t.name}
+                <input type="checkbox" onclick="completeTask(${index})">
+            `;
+
+            list.appendChild(div);
+        }
+    });
+
+    updateProgress();
+}
+
+// Complete Task
+function completeTask(index) {
+    tasks[index].completed = true;
+    displayTasks();
+}
+
+// Update Progress
+function updateProgress() {
+    let total = tasks.length;
+    let done = tasks.filter(t => t.completed).length;
+
+    document.getElementById("progress").innerText =
+        `Progress: ${done} / ${total} Completed`;
+}
+
+displayTasks();
+
+function goToReschedule() {
+    localStorage.setItem("topics", JSON.stringify(topics));
+    window.location.href = "reschedule.html";
+}
+
+
+
+</script>
+
+</body>
+</html>

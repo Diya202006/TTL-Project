@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - AI Study Planner</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            display: flex;
+            width: 900px;
+            height: 480px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Left Panel with YOUR IMAGE */
+        .left-panel {
+            width: 50%;
+            background: url("https://img.freepik.com/free-photo/schedule-activity-calendar-appointment-concept_53876-122362.jpg?semt=ais_incoming&w=740&q=80") no-repeat center center/cover;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            position: relative;
+        }
+
+        /* Dark overlay for readability */
+        .left-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.55);
+        }
+
+        .left-panel h1,
+        .left-panel p {
+            position: relative;
+            z-index: 1;
+        }
+
+        .left-panel h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .left-panel p {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 50%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #f7f9fc;
+        }
+
+        .right-panel h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #0072ff;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #0072ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #005ecb;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .link a {
+            color: #0072ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            font-size: 13px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <!-- Left Panel -->
+    <div class="left-panel">
+        <h1>AI Study Planner</h1>
+        <p>
+            Organize your learning with smart AI-powered planning 
+            and achieve success efficiently.
+        </p>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+        <h2>Welcome Back</h2>
+
+        <div class="error" id="error"></div>
+
+        <input type="email" id="email" placeholder="Enter Email">
+        <input type="password" id="password" placeholder="Enter Password">
+
+        <button onclick="login()">Login</button>
+
+        <div class="link">
+            Don't have an account? 
+            <a href="http://127.0.0.1:5000/register.html">Register</a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function login() {
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+    let error = document.getElementById("error");
+
+    error.innerHTML = "";
+
+    if (email === "" || password === "") {
+        error.innerHTML = "All fields are required!";
+        return;
+    }
+
+    let emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+    if (!email.match(emailPattern)) {
+        error.innerHTML = "Enter valid email!";
+        return;
+    }
+
+    if (password.length < 6) {
+        error.innerHTML = "Password must be at least 6 characters!";
+        return;
+    }
+
+    fetch("http://127.0.0.1:5000/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email, password})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.message === "Login successful") {
+            localStorage.setItem("user", JSON.stringify(data.user));
+            window.location.href = "http://127.0.0.1:5000/dashboard.html";
+        } else {
+            error.innerHTML = data.message;
+        }
+    })
+    .catch(() => {
+        error.innerHTML = "Server error! Please try again.";
+    });
+}
+</script>
+
+</body>
+</html>
